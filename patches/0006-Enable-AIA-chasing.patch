@@ -9,20 +9,20 @@ Subject: [PATCH] Enable AIA chasing
  2 files changed, 12 insertions(+)
 
 diff --git a/components/cronet/cronet_context.cc b/components/cronet/cronet_context.cc
-index 150133adf1..05f608ecab 100644
+index db07146..69d852e 100644
 --- a/components/cronet/cronet_context.cc
 +++ b/components/cronet/cronet_context.cc
-@@ -261,6 +261,9 @@ CronetContext::NetworkTasks::~NetworkTasks() {
- 
-   if (net::NetworkChangeNotifier::AreNetworkHandlesSupported())
+@@ -271,6 +271,9 @@ CronetContext::NetworkTasks::~NetworkTasks() {
+       net::NetworkChangeNotifier::AreNetworkHandlesSupported()) {
      net::NetworkChangeNotifier::RemoveNetworkObserver(this);
+   }
 +
 +  if (cert_net_fetcher_)
 +    cert_net_fetcher_->Shutdown();
  }
  
  void CronetContext::InitRequestContextOnInitThread() {
-@@ -416,7 +419,12 @@ CronetContext::NetworkTasks::BuildDefaultURLRequestContext(
+@@ -426,7 +429,12 @@ CronetContext::NetworkTasks::BuildDefaultURLRequestContext(
          &context_builder);
    }
  
@@ -36,10 +36,10 @@ index 150133adf1..05f608ecab 100644
    // Set up host cache persistence if it's enabled. Happens after building the
    // URLRequestContext to get access to the HostCache.
 diff --git a/components/cronet/cronet_context.h b/components/cronet/cronet_context.h
-index 76fc93195f..1c209db87f 100644
+index 60b17a8..0ddb27c 100644
 --- a/components/cronet/cronet_context.h
 +++ b/components/cronet/cronet_context.h
-@@ -24,6 +24,7 @@
+@@ -25,6 +25,7 @@
  #include "net/base/network_change_notifier.h"
  #include "net/base/network_handle.h"
  #include "net/base/proxy_delegate.h"
@@ -47,7 +47,7 @@ index 76fc93195f..1c209db87f 100644
  #include "net/http/http_request_headers.h"
  #include "net/http/http_response_headers.h"
  #include "net/nqe/effective_connection_type.h"
-@@ -408,6 +409,9 @@ class CronetContext {
+@@ -414,6 +415,9 @@ class CronetContext {
      // Callback implemented by the client.
      std::unique_ptr<CronetContext::Callback> callback_;
  
